@@ -39,12 +39,18 @@ function M.parse_archetype_slug(html)
 	return best
 end
 
+local BADGE_SLOT = {
+	Ability = "slot_combat_ability",
+	Blitz   = "slot_grenade_ability",
+}
+
 function M.parse_active_anchors(html)
 	local anchors = {}
 	for slug, content in html:gmatch('<a[^>]+href="[^"]*/abilities/([^"]+)"[^>]*>(.-)</a>') do
 		if content:find('class="ability%-active ability"', 1, false) then
 			local talent_id = content:match('href="[^"]*/talents/[%a%-]+/[^/"]+/([%w_]+)%.webp"')
-			anchors[#anchors + 1] = { slug = slug, talent_id = talent_id }
+			local badge = content:match('darktide%-slot%-badge.-<text[^>]*>%s*(%a+)%s*</text>')
+			anchors[#anchors + 1] = { slug = slug, talent_id = talent_id, slot = badge and BADGE_SLOT[badge] or nil }
 		end
 	end
 	return anchors

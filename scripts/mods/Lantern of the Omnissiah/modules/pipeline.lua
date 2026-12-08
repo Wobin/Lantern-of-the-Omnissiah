@@ -37,8 +37,14 @@ function M.apply_build(ctx)
 
 	local layouts = Layout.archetype_layouts(profile.archetype)
 	local connected, recovered = Build.connect_selection(build.node_tiers, profile)
-	local node_tiers, over_budget = Build.budget_limit(connected, profile)
-	TalentLayoutParser.validate_talent_layouts(node_tiers, layouts, true)
+	local node_tiers, over_budget = Build.budget_limit(connected, profile, build.node_choices)
+	local choices = Build.resolve_choices(node_tiers, build.node_choices, layouts)
+	local valid = TalentLayoutParser.validate_talent_layouts(Build.engine_nodes(node_tiers, choices), layouts, true)
+	for wn in pairs(node_tiers) do
+		if not valid[wn] then node_tiers[wn] = nil end
+	end
+	choices = Build.resolve_choices(node_tiers, choices, layouts)
+	choices = Build.promote_lone_choice(node_tiers, choices, build.node_tiers, layouts)
 	local applied = 0; for _ in pairs(node_tiers) do applied = applied + 1 end
 	local skipped = math.max(0, gl.total_anchors - applied)
 
@@ -81,6 +87,7 @@ function M.apply_build(ctx)
 	local display_title = ctx.title or mod:localize("loc_lantern_confirm_title_default")
 	build.title = ctx.title
 	build.node_tiers = node_tiers
+	build.node_choices = choices
 
 	local on_confirm = function()
 		if effective_mode == "overwrite_current" then

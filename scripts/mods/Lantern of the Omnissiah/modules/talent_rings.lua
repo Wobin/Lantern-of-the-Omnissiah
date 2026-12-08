@@ -19,6 +19,8 @@ local NODE_DEF_NAMES = {
 	"node_definition_tactical_modifier",
 	"node_definition_ability",
 	"node_definition_ability_modifier",
+	"node_definition_ability_choice",
+	"node_definition_ability_choice_modifier",
 	"node_definition_aura",
 	"node_definition_keystone",
 }

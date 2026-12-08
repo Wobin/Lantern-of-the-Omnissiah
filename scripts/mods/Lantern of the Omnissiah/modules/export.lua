@@ -217,6 +217,13 @@ function M.assemble(opts)
 	for _, c in ipairs(opts.curios or {}) do cs[#cs + 1] = curio_json(c) end
 	local patch_id = tonumber(opts.patch_id)
 	local patch_seg = patch_id and ('"patchId":' .. tostring(patch_id) .. ',') or ''
+	local slots_seg = ''
+	if opts.slots then
+		local parts = {}
+		if opts.slots.combat_ability then parts[#parts + 1] = '"combat_ability":' .. json_str(opts.slots.combat_ability) end
+		if opts.slots.grenade_ability then parts[#parts + 1] = '"grenade_ability":' .. json_str(opts.slots.grenade_ability) end
+		slots_seg = '"slots":{' .. table.concat(parts, ",") .. '},'
+	end
 	local json = table.concat({
 		'{',
 		'"name":', json_str(opts.name), ',',
@@ -225,6 +232,7 @@ function M.assemble(opts)
 		patch_seg,
 		'"roles":[],"threatLevelId":null,"visibility":1,',
 		'"abilities":[', abilities, '],',
+		slots_seg,
 		'"weapons":[' .. table.concat(ws, ",") .. '],"curios":[' .. table.concat(cs, ",") .. ']',
 		'}',
 	})
